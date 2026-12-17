@@ -273,7 +273,7 @@ func (c *Client) ServerInfo(ctx context.Context) (ServerInfo, error) {
 	// Nested disk-dict fields are flattened by the module as `name=value`; scan
 	// for them best-effort so we don't depend on the exact rendering.
 	si.AsyncReadsExpired = scanNum(text, "async_reads_expired")
-	si.CompactionCycles = scanNum(text, "compaction_total_cycles")
+	si.CompactionCycles = scanCompactionCycles(text)
 	si.PendingCompactionBytes = scanNum(text, "estimate_pending_compaction_bytes")
 	return si, nil
 }
@@ -312,6 +312,13 @@ func parseInfo(text string) map[string]string {
 		}
 	}
 	return m
+}
+
+func scanCompactionCycles(text string) int64 {
+	if numNear("compaction_cycles_total").MatchString(text) {
+		return scanNum(text, "compaction_cycles_total")
+	}
+	return scanNum(text, "compaction_total_cycles")
 }
 
 func scanNum(text, name string) int64 {
